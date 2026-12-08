@@ -1,0 +1,83 @@
+name: qa
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      engagement:
+        description: Engagement to run the pipeline against
+        required: false
+        default: fixture-app
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci --omit=optional
+      - run: npx tsc --noEmit
+      - run: npx eslint .
+      - run: npx tsx --test tests/*.test.ts
+
+      # Config is validated before EVERY command, so a malformed engagement
+      # block is the one defect that can disable the whole system. It is now
+      # contained per-engagement (quarantine), but a quarantine in main still
+      # means a product is dead — so fail the build on one.
+      - name: No engagement may be quarantined
+        run: |
+          out="$(npx tsx scripts/qa.ts list)"
+          echo "$out"
+          if echo "$out" | grep -q QUARANTINED; then
+            echo "::error::An engagement failed to load. Fix config/engagements.json."
+            exit 1
+          fi
+
+      # Credentials must never reach the repo.
+      - name: No committed secrets
+        run: |
+          if git ls-files --error-unmatch config/.env >/dev/null 2>&1; then
+            echo "::error::config/.env is tracked by git."; exit 1
+          fi
+          if git ls-files | grep -E '^config/\.env\.bak|\.env\.[0-9]+\.bak'; then
+            echo "::error::A .env backup is tracked by git."; exit 1
+          fi
+          echo "no credential files tracked"
+
+      # End-to-end against the local fixture app: proves the crawl ->
+      # app-map -> synthesize -> probe pipeline still runs, without
+      # depending on anyone's staging environment being up.
+      - name: Pipeline smoke test
+        run: |
+          node scripts/dev/fixtureApp.mjs &
+          sleep 2
+          npx tsx scripts/qa.ts doctor || true
+          npx tsx scripts/qa.ts discover fixture-app --max-pages 25
+          npx tsx scripts/qa.ts generate fixture-app --product "Fixture App"
+          npx tsx scripts/qa.ts probe fixture-app
+          npx tsx scripts/qa.ts tickets example-app --file examples/tickets.sample.json
+          npx tsx scripts/qa.ts runbook example-app --file examples/tickets.sample.json
+        env:
+          FIXTURE_APP_MEMBER_USER: member@test.local
+          FIXTURE_APP_MEMBER_PASS: testpass123
+
+      - name: Verify the generated runbook in a browser
+        run: node scripts/dev/verifyRunbook.mjs "$PWD/engagements/example-app/runbook.html"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-artifacts
+          path: |
+            engagements/*/.testcasegen/
+            engagements/*/security-reports/
+            engagements/*/qa-drafts/
+            engagements/*/runbook.html
+            evidence/
+            .audit/
+          if-no-files-found: ignore

@@ -1,0 +1,37 @@
+{
+  "name": "release-gate-qa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Release-gate and ticket-acceptance QA. Staging-only by construction.",
+  "bin": {
+    "qa": "./scripts/qa.ts"
+  },
+  "scripts": {
+    "qa": "tsx scripts/qa.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "postinstall": "playwright install chromium",
+    "demo": "bash demo.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.11.0",
+    "@types/node": "^22.7.0",
+    "eslint": "^9.11.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.7.0"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^13.0.3"
+  },
+  "license": "MIT"
+}

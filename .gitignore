@@ -1,0 +1,35 @@
+node_modules/
+
+# Credentials. Never commit these. CI fails the build if they are tracked.
+config/.env
+config/.env.bak*
+config/.env.*.bak
+config/*.env.bak*
+.env
+.env.*
+!*.env.example
+!config/.env.example
+!.env.ci.example
+.auth/
+
+# Engagement working data. Each team's QA artifacts are THEIR data — this
+# repo ships the system, not anyone's test results. Keep your engagements
+# in your own private repo, or leave them untracked here.
+engagements/*/
+!engagements/example-app/
+!engagements/fixture-app/
+engagements/*/.discovery/
+engagements/*/.testcasegen/
+engagements/fixture-app/security-reports/
+
+evidence/
+.audit/
+
+# The knowledge-graph DATABASE directory at the repo root — anchored with a
+# leading slash so it cannot also match core/graph/, which is source code.
+/graph/
+*.db
+
+*.log
+.DS_Store
+dist/

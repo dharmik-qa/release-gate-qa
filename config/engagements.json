@@ -1,0 +1,109 @@
+{
+  "engagements": {
+    "example-app": {
+      "name": "example-app",
+      "platforms": [
+        "web"
+      ],
+      "targets": {
+        "web": {
+          "baseUrl": "https://staging.example.com",
+          "loginPath": "/login"
+        }
+      },
+      "personas": {
+        "member": {
+          "role": "member",
+          "userVar": "EXAMPLE_APP_MEMBER_USER",
+          "passVar": "EXAMPLE_APP_MEMBER_PASS",
+          "capabilities": [
+            "read own records",
+            "edit own profile"
+          ]
+        },
+        "admin": {
+          "role": "admin",
+          "userVar": "EXAMPLE_APP_ADMIN_USER",
+          "passVar": "EXAMPLE_APP_ADMIN_PASS",
+          "capabilities": [
+            "manage users",
+            "view all records"
+          ]
+        }
+      },
+      "safety": {
+        "stagingHosts": [
+          "staging.example.com",
+          "*.staging.example.com"
+        ],
+        "prodHosts": [
+          "example.com",
+          "www.example.com",
+          "app.example.com"
+        ],
+        "lookOnlyHosts": [],
+        "allowProdReadOnlyGet": true,
+        "rateLimitPerMinute": 60,
+        "killSwitchAfter5xx": 5,
+        "prodToStaging": {
+          "app.example.com": "staging.example.com",
+          "example.com": "staging.example.com"
+        }
+      },
+      "tracker": {
+        "kind": "none",
+        "sections": {}
+      },
+      "repo": {
+        "kind": "none"
+      },
+      "evidenceRoot": "evidence"
+    },
+    "fixture-app": {
+      "name": "fixture-app",
+      "platforms": [
+        "web"
+      ],
+      "targets": {
+        "web": {
+          "baseUrl": "http://127.0.0.1:4599",
+          "loginPath": "/login"
+        }
+      },
+      "personas": {
+        "member": {
+          "role": "member",
+          "userVar": "FIXTURE_APP_MEMBER_USER",
+          "passVar": "FIXTURE_APP_MEMBER_PASS",
+          "capabilities": [
+            "read own records"
+          ]
+        }
+      },
+      "safety": {
+        "stagingHosts": [
+          "127.0.0.1"
+        ],
+        "prodHosts": [
+          "app.example.com"
+        ],
+        "lookOnlyHosts": [],
+        "allowProdReadOnlyGet": true,
+        "rateLimitPerMinute": 300,
+        "killSwitchAfter5xx": 5,
+        "prodToStaging": {}
+      },
+      "tracker": {
+        "kind": "none",
+        "sections": {}
+      },
+      "repo": {
+        "kind": "none"
+      },
+      "evidenceRoot": "evidence"
+    }
+  },
+  "defaults": {
+    "uncertaintyThreshold": 0.6
+  }
+}

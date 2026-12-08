@@ -1,0 +1,62 @@
+fixture app on http://127.0.0.1:4599
+
+$ qa discover fixture-app
+crawling as anonymous...
+  1 pages, 3 blocked, 1 skipped
+crawling as member...
+  4 pages, 0 blocked, 1 skipped
+
+wrote engagements/fixture-app/.discovery/crawl.json
+
+$ qa generate fixture-app --product Demo Shop
+4 modules, 4 pages, 36 cases
+coverage: all six directions on every module ✓
+
+gaps:
+  - 2 module(s) have no discoverable form (Home, Forbidden) — input coverage there cannot be generated mechanically.
+
+wrote engagements/fixture-app/.testcasegen/{app-map.json,testcases.json,testcases.md,export.csv}
+
+$ qa probe fixture-app
+1 finding(s), 1 probe(s) not run
+  CONFIRMED      medium   Missing security headers: content-security-policy, strict-transport-security, x-content-type-options, x-frame-options, referrer-policy
+
+wrote engagements/fixture-app/security-reports/probe-report-2026-12-08.md
+
+$ qa tickets example-app --file examples/tickets.sample.json
+T-101  runnable      Sign-in rejects a wrong password
+    Has 3 runnable step(s) from ticket qa section.
+T-102  runnable      Profile page shows the new avatar control
+    Has 2 runnable step(s) from engineer comment.
+    prod ref [product_reference] https://app.example.com/profile -> test_staging_equivalent
+    needs-info: A comment refers to an attachment, but no file is on the card. Ask for the evidence — a claim of attached evidence is not evidence.
+T-103  not_testable  Nightly export job writes the correct row count
+    No QA-exercisable surface: ticket states "internal refactor" and names no screen, page or control.
+T-104  runnable      Checkout total wrong for lapsed subscribers
+    Has 1 runnable step(s) from ticket qa section.
+    prod ref [production_specific] https://app.example.com/checkout -> mark_not_run
+
+runnable: 3
+not_testable: 1
+
+drafts: engagements/example-app/qa-drafts/INDEX.md
+
+Nothing was posted. Drafts are for a human to review and paste.
+
+$ qa runbook example-app --file examples/tickets.sample.json
+1 warning(s)
+  WARN   T-101 / TS-jgm6rz: expectation could not be derived from the ticket — ask the author
+QUALITY GATE: clean (warnings only)
+
+4 tickets, 2 journeys, 7 steps
+wrote engagements/example-app/runbook.html
+
+$ qa release-gate fixture-app
+# Release gate — fixture-app
+
+coverage   : 4 modules, 4 pages crawled
+             gap: 2 module(s) have no discoverable form (Home, Forbidden) — input coverage there cannot be generated mechanically.
+security   : probe report present
+
+RECOMMENDATION: INSUFFICIENT EVIDENCE — required coverage is missing. This is not a pass.
+(exit code 1)

@@ -1,0 +1,72 @@
+{
+  "product": "Example App",
+  "title": "Example App QA runbook",
+  "storageKey": "qa2026-example-app-demo",
+  "order": ["T-101", "T-102", "T-103", "T-104"],
+  "journeys": [
+    {
+      "id": "J-AUTH",
+      "title": "Sign-in and profile",
+      "product": "Example App",
+      "tickets": ["T-101", "T-102"],
+      "tag": "Mostly",
+      "reason": "Same account, same fixture.",
+      "prereqs": ["Staging only.", "Use the shared member fixture — one tester at a time."]
+    },
+    {
+      "id": "J-REPORT",
+      "title": "Reports and exports",
+      "product": "Example App",
+      "tickets": ["T-103", "T-104"],
+      "tag": "Partly",
+      "reason": "One ticket needs a database read QA cannot do.",
+      "prereqs": ["Run after J-AUTH — it creates the records reports reads."]
+    }
+  ],
+  "sections": { "ready-for-qa": ["T-101", "T-102", "T-103", "T-104"] },
+  "tickets": {
+    "T-101": {
+      "id": "T-101",
+      "url": "https://tracker.example/T-101",
+      "title": "Sign-in rejects a wrong password",
+      "description": "## QA\n1. Open /login and the sign-in form should be visible\n2. Enter a valid email and a wrong password, then submit — the form should show \"Incorrect email or password\"\n3. Confirm the user stays on /login and no session cookie is set",
+      "comments": [{ "author": "Dev A", "at": "2026-10-20", "body": "Deployed to staging." }],
+      "attachments": [],
+      "section": "Ready for QA",
+      "priority": "P1"
+    },
+    "T-102": {
+      "id": "T-102",
+      "url": "https://tracker.example/T-102",
+      "title": "Profile page shows the new avatar control",
+      "description": "Update the profile screen. Match the live site at https://app.example.com/profile for spacing.\n\n## Acceptance Criteria\n- The avatar control must appear above the name field\n- Saving must show a confirmation banner reading \"Profile updated\"",
+      "comments": [
+        { "author": "Dev B", "at": "2026-10-21", "body": "Evidence attached." },
+        { "author": "Dev B", "at": "2026-10-22", "body": "How to test\n1. Open /profile and the avatar control should sit above the name field\n2. Upload a PNG and save — the banner should read \"Profile updated\"" }
+      ],
+      "attachments": [],
+      "section": "Ready for QA",
+      "priority": "P2"
+    },
+    "T-103": {
+      "id": "T-103",
+      "url": "https://tracker.example/T-103",
+      "title": "Nightly export job writes the correct row count",
+      "description": "Dependency bump only. Internal refactor, no user-facing change. The job runs on cron and writes to the warehouse.",
+      "comments": [{ "author": "Dev A", "at": "2026-10-23", "body": "Verified via the job log." }],
+      "attachments": [{ "name": "job-log-2026-10-23.txt" }],
+      "section": "Ready for QA",
+      "priority": "P3"
+    },
+    "T-104": {
+      "id": "T-104",
+      "url": "https://tracker.example/T-104",
+      "title": "Checkout total wrong for lapsed subscribers",
+      "description": "Only happens on production with real customer data: https://app.example.com/checkout. Cannot reproduce on staging.\n\n## QA\n1. Open the checkout page as a lapsed subscriber and the total should read the prorated amount",
+      "comments": [],
+      "attachments": [],
+      "section": "Ready for QA",
+      "priority": "P1"
+    }
+  }
+}

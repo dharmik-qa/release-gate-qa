@@ -1,0 +1,123 @@
+Title,Folder Path,Description,Preconditions,Steps,Expected Result,Priority,Test Case Type,Automation Status,Tags
+Home: Home loads for anonymous,Demo Shop/Home/Happy Path,Derived from: http://127.0.0.1:4599/,Signed in as: anonymous,"1. As anonymous, open /
+2. As anonymous, read the first heading","1. The page returns 200 and the browser title reads ""Home""
+2. The heading reads ""Dashboard""",P1,Happy Path,Not Automated,"smoke,home"
+Home: rejects an unknown sub-path,Demo Shop/Home/Negative Path,Derived from: http://127.0.0.1:4599/,Signed in as: anonymous,"1. As anonymous, open /this-does-not-exist
+2. As anonymous, open /%2E%2E%2Fadmin","1. The app shows a 404 or not-found state, not a blank page or a server error
+2. The traversal attempt is rejected; no other module's content is served",P3,Negative Path,Not Automated,routing
+Home: / survives a double submit,Demo Shop/Home/Edge Case,Derived from: http://127.0.0.1:4599/,Signed in as: anonymous,"1. As anonymous, open /
+2. Trigger the primary action twice in quick succession","1. The page is interactive
+2. Exactly one record is created; the control disables after the first click",P3,Edge Case,Not Automated,idempotency
+Home: public view leaks no private data,Demo Shop/Home/Role Boundary,Derived from: http://127.0.0.1:4599/ (reachable while signed out),Signed in as: anonymous,"1. Signed out, open /
+2. Signed out, view the page source and network responses for /","1. The page renders its public content only — no account name, email or record belonging to a signed-in user appears
+2. No private field is present in the markup or any API response, even hidden from display",P2,Role Boundary,Not Automated,authz
+Home: renders at phone width without sideways scroll,Demo Shop/Home/Ui Ux,Derived from: http://127.0.0.1:4599/,Signed in as: anonymous,"1. As anonymous, open / at 375x812
+2. Open the same page at 1440x900","1. No horizontal scrollbar appears and no content is clipped
+2. The layout reflows; no element overlaps another",P3,Ui Ux,Not Automated,responsive
+Home: is keyboard navigable,Demo Shop/Home/Ui Ux,Derived from: http://127.0.0.1:4599/,Signed in as: anonymous,"1. As anonymous, open / and press Tab repeatedly
+2. Activate the focused primary control with Enter","1. Focus moves through every interactive control in visual order and stays visible
+2. The control fires, the same as a click would",P3,Ui Ux,Not Automated,a11y
+Home: state survives a re-login,Demo Shop/Home/Integration,Derived from: http://127.0.0.1:4599/,Signed in as: anonymous,"1. As anonymous, change something on /
+2. Sign out, sign back in, reopen /","1. The change appears in the UI
+2. The change is still present",P2,Integration,Not Automated,persistence
+Forbidden: Forbidden loads for member,Demo Shop/Forbidden/Happy Path,Derived from: http://127.0.0.1:4599/admin,Signed in as: member,"1. As member, open /admin
+2. As member, read the first heading","1. The page returns 200 and the browser title reads ""Forbidden""
+2. The heading reads ""Forbidden""",P2,Happy Path,Not Automated,"smoke,forbidden"
+Forbidden: rejects an unknown sub-path,Demo Shop/Forbidden/Negative Path,Derived from: http://127.0.0.1:4599/admin,Signed in as: member,"1. As member, open /admin/this-does-not-exist
+2. As member, open /admin/%2E%2E%2Fadmin","1. The app shows a 404 or not-found state, not a blank page or a server error
+2. The traversal attempt is rejected; no other module's content is served",P3,Negative Path,Not Automated,routing
+Forbidden: /admin survives a double submit,Demo Shop/Forbidden/Edge Case,Derived from: http://127.0.0.1:4599/admin,Signed in as: member,"1. As member, open /admin
+2. Trigger the primary action twice in quick succession","1. The page is interactive
+2. Exactly one record is created; the control disables after the first click",P3,Edge Case,Not Automated,idempotency
+Forbidden: anonymous is refused access,Demo Shop/Forbidden/Role Boundary,Derived from: http://127.0.0.1:4599/admin (observed refusal during crawl),Signed in as: anonymous,"1. As anonymous, open /admin
+2. As anonymous, request /admin directly via URL with no referrer","1. The app returns 401/403 or redirects to login — the module does not render
+2. Access is still refused — the control is server-side, not just a hidden nav link",P1,Role Boundary,Not Automated,"authz,security"
+Forbidden: signed-out visitor cannot reach /admin,Demo Shop/Forbidden/Role Boundary,Derived from: http://127.0.0.1:4599/admin,Signed in as: anonymous,"1. Signed out, open /admin",1. The app redirects to login and renders no module content,P1,Role Boundary,Not Automated,authz
+Forbidden: renders at phone width without sideways scroll,Demo Shop/Forbidden/Ui Ux,Derived from: http://127.0.0.1:4599/admin,Signed in as: member,"1. As member, open /admin at 375x812
+2. Open the same page at 1440x900","1. No horizontal scrollbar appears and no content is clipped
+2. The layout reflows; no element overlaps another",P3,Ui Ux,Not Automated,responsive
+Forbidden: is keyboard navigable,Demo Shop/Forbidden/Ui Ux,Derived from: http://127.0.0.1:4599/admin,Signed in as: member,"1. As member, open /admin and press Tab repeatedly
+2. Activate the focused primary control with Enter","1. Focus moves through every interactive control in visual order and stays visible
+2. The control fires, the same as a click would",P3,Ui Ux,Not Automated,a11y
+Forbidden: state survives a re-login,Demo Shop/Forbidden/Integration,Derived from: http://127.0.0.1:4599/admin,Signed in as: member,"1. As member, change something on /admin
+2. Sign out, sign back in, reopen /admin","1. The change appears in the UI
+2. The change is still present",P2,Integration,Not Automated,persistence
+Reports: Reports loads for member,Demo Shop/Reports/Happy Path,Derived from: http://127.0.0.1:4599/reports,Signed in as: member,"1. As member, open /reports
+2. As member, read the first heading","1. The page returns 200 and the browser title reads ""Reports""
+2. The heading reads ""Reports""",P2,Happy Path,Not Automated,"smoke,reports"
+Reports: submit form with valid values,Demo Shop/Reports/Happy Path,"Derived from: http://127.0.0.1:4599/reports :: form form:has-text(""Search
+      Filter"")",Signed in as: member,"1. As member, open /reports
+2. In the form form, fill Search (#q) with a valid search value
+3. Click Filter
+4. After submitting, reload /reports","1. The form form is visible at form:has-text(""Search
+      Filter"")
+2. The field accepts the value and shows no validation error
+3. The form submits and the page shows a success state, not a validation error
+4. The submitted value is still present — it persisted",P1,Happy Path,Not Automated,"form,reports"
+Reports: rejects an unknown sub-path,Demo Shop/Reports/Negative Path,Derived from: http://127.0.0.1:4599/reports,Signed in as: member,"1. As member, open /reports/this-does-not-exist
+2. As member, open /reports/%2E%2E%2Fadmin","1. The app shows a 404 or not-found state, not a blank page or a server error
+2. The traversal attempt is rejected; no other module's content is served",P3,Negative Path,Not Automated,routing
+Reports: form handles boundary input in Search,Demo Shop/Reports/Edge Case,Derived from: http://127.0.0.1:4599/reports :: #q,Signed in as: member,"1. As member, open /reports
+2. Fill Search with a single character and submit
+3. Fill Search with 5000 characters and submit
+4. Fill Search with ""<script>alert(1)</script>  'OR 1=1"" and submit","1. The form form is visible
+2. The form either accepts it or states a minimum length
+3. The form either accepts it or states a maximum length; the page does not hang or 500
+4. The value is escaped on display and no script executes",P3,Edge Case,Not Automated,boundary
+Reports: /reports survives a double submit,Demo Shop/Reports/Edge Case,Derived from: http://127.0.0.1:4599/reports,Signed in as: member,"1. As member, open /reports
+2. Trigger the primary action twice in quick succession","1. The page is interactive
+2. Exactly one record is created; the control disables after the first click",P3,Edge Case,Not Automated,idempotency
+Reports: anonymous is refused access,Demo Shop/Reports/Role Boundary,Derived from: http://127.0.0.1:4599/reports (observed refusal during crawl),Signed in as: anonymous,"1. As anonymous, open /reports
+2. As anonymous, request /reports directly via URL with no referrer","1. The app returns 401/403 or redirects to login — the module does not render
+2. Access is still refused — the control is server-side, not just a hidden nav link",P1,Role Boundary,Not Automated,"authz,security"
+Reports: signed-out visitor cannot reach /reports,Demo Shop/Reports/Role Boundary,Derived from: http://127.0.0.1:4599/reports,Signed in as: anonymous,"1. Signed out, open /reports",1. The app redirects to login and renders no module content,P1,Role Boundary,Not Automated,authz
+Reports: renders at phone width without sideways scroll,Demo Shop/Reports/Ui Ux,Derived from: http://127.0.0.1:4599/reports,Signed in as: member,"1. As member, open /reports at 375x812
+2. Open the same page at 1440x900","1. No horizontal scrollbar appears and no content is clipped
+2. The layout reflows; no element overlaps another",P3,Ui Ux,Not Automated,responsive
+Reports: is keyboard navigable,Demo Shop/Reports/Ui Ux,Derived from: http://127.0.0.1:4599/reports,Signed in as: member,"1. As member, open /reports and press Tab repeatedly
+2. Activate the focused primary control with Enter","1. Focus moves through every interactive control in visual order and stays visible
+2. The control fires, the same as a click would",P3,Ui Ux,Not Automated,a11y
+Reports: shows loading and empty states,Demo Shop/Reports/Ui Ux,Derived from: http://127.0.0.1:4599/reports (async action observed),Signed in as: member,"1. As member, open /reports on a throttled connection
+2. Filter to a query with no matches","1. A loading indicator appears rather than an empty frame
+2. An explicit empty-state message appears, not a blank area",P3,Ui Ux,Not Automated,states
+Reports: state survives a re-login,Demo Shop/Reports/Integration,Derived from: http://127.0.0.1:4599/reports,Signed in as: member,"1. As member, change something on /reports
+2. Sign out, sign back in, reopen /reports","1. The change appears in the UI
+2. The change is still present",P2,Integration,Not Automated,persistence
+Settings: Settings loads for member,Demo Shop/Settings/Happy Path,Derived from: http://127.0.0.1:4599/settings,Signed in as: member,"1. As member, open /settings
+2. As member, read the first heading","1. The page returns 200 and the browser title reads ""Settings""
+2. The heading reads ""Settings""",P2,Happy Path,Not Automated,"smoke,settings"
+Settings: submit form with valid values,Demo Shop/Settings/Happy Path,"Derived from: http://127.0.0.1:4599/settings :: form [data-testid=""profile-form""]",Signed in as: member,"1. As member, open /settings
+2. In the form form, fill Display name (#name) with a valid text value
+3. In the form form, fill Bio (#bio) with a valid textarea value
+4. Click Save changes
+5. After submitting, reload /settings","1. The form form is visible at [data-testid=""profile-form""]
+2. The field accepts the value and shows no validation error
+3. The field accepts the value and shows no validation error
+4. The form submits and the page shows a success state, not a validation error
+5. The submitted value is still present — it persisted",P1,Happy Path,Not Automated,"form,settings"
+Settings: form rejects an empty required field,Demo Shop/Settings/Negative Path,"Derived from: http://127.0.0.1:4599/settings :: form [data-testid=""profile-form""]",Signed in as: member,"1. As member, open /settings
+2. Leave Display name empty and click Save changes","1. The form form is visible
+2. The form does not submit and names each missing required field in an error message",P2,Negative Path,Not Automated,validation
+Settings: form handles boundary input in Display name,Demo Shop/Settings/Edge Case,Derived from: http://127.0.0.1:4599/settings :: #name,Signed in as: member,"1. As member, open /settings
+2. Fill Display name with a single character and submit
+3. Fill Display name with 5000 characters and submit
+4. Fill Display name with ""<script>alert(1)</script>  'OR 1=1"" and submit","1. The form form is visible
+2. The form either accepts it or states a minimum length
+3. The form either accepts it or states a maximum length; the page does not hang or 500
+4. The value is escaped on display and no script executes",P3,Edge Case,Not Automated,boundary
+Settings: /settings survives a double submit,Demo Shop/Settings/Edge Case,Derived from: http://127.0.0.1:4599/settings,Signed in as: member,"1. As member, open /settings
+2. Trigger the primary action twice in quick succession","1. The page is interactive
+2. Exactly one record is created; the control disables after the first click",P3,Edge Case,Not Automated,idempotency
+Settings: anonymous is refused access,Demo Shop/Settings/Role Boundary,Derived from: http://127.0.0.1:4599/settings (observed refusal during crawl),Signed in as: anonymous,"1. As anonymous, open /settings
+2. As anonymous, request /settings directly via URL with no referrer","1. The app returns 401/403 or redirects to login — the module does not render
+2. Access is still refused — the control is server-side, not just a hidden nav link",P1,Role Boundary,Not Automated,"authz,security"
+Settings: signed-out visitor cannot reach /settings,Demo Shop/Settings/Role Boundary,Derived from: http://127.0.0.1:4599/settings,Signed in as: anonymous,"1. Signed out, open /settings",1. The app redirects to login and renders no module content,P1,Role Boundary,Not Automated,authz
+Settings: renders at phone width without sideways scroll,Demo Shop/Settings/Ui Ux,Derived from: http://127.0.0.1:4599/settings,Signed in as: member,"1. As member, open /settings at 375x812
+2. Open the same page at 1440x900","1. No horizontal scrollbar appears and no content is clipped
+2. The layout reflows; no element overlaps another",P3,Ui Ux,Not Automated,responsive
+Settings: is keyboard navigable,Demo Shop/Settings/Ui Ux,Derived from: http://127.0.0.1:4599/settings,Signed in as: member,"1. As member, open /settings and press Tab repeatedly
+2. Activate the focused primary control with Enter","1. Focus moves through every interactive control in visual order and stays visible
+2. The control fires, the same as a click would",P3,Ui Ux,Not Automated,a11y
+Settings: form reaches /api/profile and persists,Demo Shop/Settings/Integration,Derived from: http://127.0.0.1:4599/settings :: action /api/profile,Signed in as: member,"1. As member, submit form with valid values
+2. Sign out, sign back in and reopen /settings","1. The network tab shows POST /api/profile returning 2xx
+2. The submitted data is still there — it persisted server-side, not just in the UI",P2,Integration,Not Automated,api
